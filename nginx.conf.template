@@ -18,8 +18,8 @@ http {
         listen ${NGINX_PORT};
 
         # مسیر API (پنل مدیریت)
-        location ${API_PATH}/ {
-            proxy_pass http://127.0.0.1:${AUTH_PORT}/;
+        location /api/v1/auth/ {
+            proxy_pass http://127.0.0.1:${AUTH_PORT}; 
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -27,6 +27,11 @@ http {
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection $connection_upgrade;
+        }
+
+        # ریدایرکت برای وقتی که اسلش آخر زده نمیشه
+        location = /api/v1/auth {
+            return 301 /api/v1/auth/;
         }
 
         # مسیر لینک اشتراک
@@ -38,8 +43,8 @@ http {
             proxy_set_header X-Forwarded-Proto $scheme;
         }
 
-        # مسیر WebSocket (به اسم socket.io که تو همه اپ‌های چت استفاده میشه)
-        location ${WS_PATH} {
+        # مسیر WebSocket
+        location /socket.io {
             proxy_pass http://127.0.0.1:${WS_PORT};
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
@@ -50,8 +55,8 @@ http {
             proxy_send_timeout 86400s;
         }
 
-        # مسیر XHTTP (به اسم rpc که تو میکروسرویس‌ها رایجه)
-        location ${XHTTP_PATH} {
+        # مسیر XHTTP
+        location /rpc {
             proxy_pass http://127.0.0.1:${XHTTP_PORT};
             proxy_http_version 1.1;
             proxy_set_header Host $host;
@@ -62,13 +67,12 @@ http {
             proxy_send_timeout 86400s;
         }
 
-        # روت اصلی (صفحه وب جعلی)
+        # ظاهر وب‌سرویس
         location / {
             root /usr/share/nginx/html;
             index index.html;
         }
 
-        # هلث چک استاندارد رِیلوی
         location = /health {
             access_log off;
             return 200 'ok';
