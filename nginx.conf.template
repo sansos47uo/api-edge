@@ -15,11 +15,11 @@ http {
     }
 
     server {
-        listen 3000;
+        listen ${NGINX_PORT};
 
-        # پنل مدیریت
-        location /managepanel/ {
-            proxy_pass http://127.0.0.1:2053;
+        # مسیر API (پنل مدیریت)
+        location ${API_PATH}/ {
+            proxy_pass http://127.0.0.1:${AUTH_PORT}/;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -29,18 +29,18 @@ http {
             proxy_set_header Connection $connection_upgrade;
         }
 
-        # لینک اشتراک
+        # مسیر لینک اشتراک
         location /sub/ {
-            proxy_pass http://127.0.0.1:2096/sub/;
+            proxy_pass http://127.0.0.1:${AUTH_PORT}/sub/;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
         }
 
-        # اینباند WS
+        # مسیر WebSocket (به اسم socket.io که تو همه اپ‌های چت استفاده میشه)
         location ${WS_PATH} {
-            proxy_pass http://127.0.0.1:8080;
+            proxy_pass http://127.0.0.1:${WS_PORT};
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection $connection_upgrade;
@@ -50,9 +50,9 @@ http {
             proxy_send_timeout 86400s;
         }
 
-        # اینباند XHTTP
-        location /xhttp {
-            proxy_pass http://127.0.0.1:8081;
+        # مسیر XHTTP (به اسم rpc که تو میکروسرویس‌ها رایجه)
+        location ${XHTTP_PATH} {
+            proxy_pass http://127.0.0.1:${XHTTP_PORT};
             proxy_http_version 1.1;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
@@ -62,12 +62,13 @@ http {
             proxy_send_timeout 86400s;
         }
 
-        # ظاهر وب‌سرویس
+        # روت اصلی (صفحه وب جعلی)
         location / {
-            default_type text/html;
-            return 200 '<!doctype html><html><head><title>Gateway</title></head><body><h1>OK</h1></body></html>';
+            root /usr/share/nginx/html;
+            index index.html;
         }
 
+        # هلث چک استاندارد رِیلوی
         location = /health {
             access_log off;
             return 200 'ok';
