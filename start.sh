@@ -5,18 +5,18 @@ WS_PATH="/cdn-$(echo "$UUID" | cut -c1-6)"
 
 cd /app
 
-# تنظیم پنل
-./x-ui setting -port 2053 -webBasePath /managepanel/ || true
+# ست کردن مسیر دیتابیس روی Volume
+./x-ui setting -port 2053 -webBasePath /managepanel/ -dbPath /etc/x-ui/x-ui.db || true
 
 # ساخت کانفیگ nginx
 export WS_PATH
 envsubst '${WS_PATH}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
 
-# تست کانفیگ nginx (اگه خطا داشته باشه تو لاگ رِیلوی نشون می‌ده)
+# تست کانفیگ nginx
 nginx -t
 
-# اجرای پنل در پس‌زمینه
+# اجرای پنل
 ./x-ui &
 
-# اجرای nginx در فرانت‌گراند (اگه کرش کنه، رِیلوی دلیلش رو نشون می‌ده)
+# اجرای nginx
 nginx -g "daemon off;"
