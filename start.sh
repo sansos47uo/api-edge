@@ -7,8 +7,8 @@ export AUTH_PORT=10053
 export WS_PORT=10081
 export XHTTP_PORT=10082
 
-# مسیرهای استتار شده
-export API_PATH="/api/v1/auth"
+# مسیرهای استتار شده (اسلش آخر مسیر API اصلاح شد)
+export API_PATH="/api/v1/auth/"
 export WS_PATH="/socket.io"
 export XHTTP_PATH="/rpc"
 
